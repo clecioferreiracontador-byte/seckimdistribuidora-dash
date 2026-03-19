@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Financeiro 2026 — Seckim Distribuidora</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0c10; --surface:#111318; --surface2:#181c24;
+    --border:#1f2535; --border2:#2a3148;
+    --text:#e2e8f8; --text-muted:#6b7a9e; --text-sub:#9aa3c0;
+    --green:#22d87e; --green-dim:#1a5e40;
+    --red:#ff4d6a;   --red-dim:#5c1c28;
+    --blue:#4d8fff;  --blue-dim:#1a3060;
+    --amber:#f5a623; --amber-dim:#5a3c0a;
+    --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh}
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+  .header-left{display:flex;align-items:center;gap:14px}
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .header h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
+  .header-subtitle{color:var(--text-muted);font-size:12px}
+  .year-badge{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:1px}
+  .month-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 32px;display:flex;align-items:center;gap:8px;overflow-x:auto}
+  .month-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-right:4px;white-space:nowrap}
+  .month-btn{padding:7px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text-muted);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .month-btn:hover{border-color:var(--border2);color:var(--text)}
+  .month-btn.active{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);font-weight:600}
+  .divider{width:1px;height:20px;background:var(--border);margin:0 4px}
+  .nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;gap:2px;overflow-x:auto}
+  .tab-btn{padding:13px 18px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+  .main{padding:26px 32px;max-width:1440px;margin:0 auto}
+  .page{display:none}.page.active{display:block}
+  .sec{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .sec::after{content:'';flex:1;height:1px;background:var(--border)}
+  .kpi-grid{display:grid;gap:14px;margin-bottom:24px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s,transform .15s}
+  .kpi:hover{border-color:var(--border2);transform:translateY(-1px)}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+  .kpi.gr::before{background:var(--green)}.kpi.rd::before{background:var(--red)}.kpi.bl::before{background:var(--blue)}.kpi.am::before{background:var(--amber)}.kpi.pu::before{background:var(--purple)}.kpi.cy::before{background:var(--cyan)}
+  .kl{font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+  .kv{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;letter-spacing:-1px;line-height:1;margin-bottom:6px}
+  .kv.pos{color:var(--green)}.kv.neg{color:var(--red)}.kv.bl{color:var(--blue)}.kv.pu{color:var(--purple)}.kv.cy{color:var(--cyan)}.kv.am{color:var(--amber)}
+  .ks{font-size:12px;color:var(--text-muted)}
+  .cg{display:grid;gap:14px;margin-bottom:24px}
+  .cg2{grid-template-columns:1fr 1fr}
+  .cc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:0}
+  .cc.mb{margin-bottom:24px}
+  .ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+  .ct{font-size:13px;font-weight:600;color:var(--text)}.cs{font-size:11px;color:var(--text-muted);margin-top:2px}
+  .cw{position:relative;height:180px}
+  .cw canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+  .cw.sm{height:140px}
+  .cw.lg{height:220px}
+  .tc{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px}
+  .th{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .tt{font-size:14px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{padding:9px 20px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);background:var(--surface2)}
+  tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:var(--surface2)}
+  tbody td{padding:11px 20px;color:var(--text)}
+  .mn{font-family:'IBM Plex Mono',monospace;font-size:12px}
+  .tp{color:var(--green);font-family:'IBM Plex Mono',monospace;font-size:12px}
+  .tn{color:var(--red);font-family:'IBM Plex Mono',monospace;font-size:12px}
+  .tm{color:var(--text-muted)}
+  .bk{display:inline-block;padding:2px 9px;border-radius:7px;font-size:11px;font-weight:500}
+  .bf{background:rgba(77,143,255,.15);color:var(--blue);border:1px solid rgba(77,143,255,.3)}
+  .bo{background:rgba(255,77,106,.12);color:var(--red);border:1px solid rgba(255,77,106,.25)}
+  .bx{background:rgba(245,166,35,.12);color:var(--amber);border:1px solid rgba(245,166,35,.25)}
+  .bc{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+  .mind{display:inline-flex;align-items:center;gap:6px;background:var(--blue-dim);border:1px solid var(--blue);border-radius:8px;padding:4px 12px;font-size:12px;color:var(--blue);font-weight:600;margin-bottom:20px}
+  .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+  .dc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+  .dm{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
+  .dr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .dr:last-child{border-bottom:none}.dl{color:var(--text-sub)}
+  .dt{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border2);font-weight:600}
+  @media(max-width:900px){
+    .cg2{grid-template-columns:1fr}.dg{grid-template-columns:1fr}
+    .g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}
+    .main,.nav,.month-bar,.header{padding-left:16px;padding-right:16px}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo-dot"></div>
+    <div>
+      <h1>Dashboard Financeiro</h1>
+      <div class="header-subtitle">Seckim Distribuidora · Exercício 2026</div>
+    </div>
+  </div>
+  <div class="year-badge">2026</div>
+</header>
+
+<div class="month-bar">
+  <span class="month-label">Período:</span>
+  <button class="month-btn active" onclick="setMonth('all',this)">📊 Acumulado</button>
+  <div class="divider"></div>
+  <button class="month-btn" onclick="setMonth('jan',this)">Janeiro</button>
+  <button class="month-btn" onclick="setMonth('fev',this)">Fevereiro</button>
+  <button class="month-btn" onclick="setMonth('mar',this)">Março</button>
+</div>
+
+<nav class="nav">
+  <button class="tab-btn active" onclick="goPage('overview',event)">Visão Geral</button>
+  <button class="tab-btn" onclick="goPage('fluxo',event)">Fluxo de Caixa</button>
+  <button class="tab-btn" onclick="goPage('margens',event)">Margens</button>
+  <button class="tab-btn" onclick="goPage('fornecedores',event)">🏭 Fornecedores</button>
+  <button class="tab-btn" onclick="goPage('saidas',event)">Saídas Detalhadas</button>
+  <button class="tab-btn" onclick="goPage('cartao',event)">Cartão de Crédito</button>
+  <button class="tab-btn" onclick="goPage('disponibilidades',event)">Disponibilidades</button>
+</nav>
+
+<div class="main">
+
+<!-- ═══ VISÃO GERAL ═══ -->
+<div class="page active" id="page-overview">
+  <div class="mind" id="ind-overview">📅 Acumulado Jan–Mar 2026</div>
+  <div class="kpi-grid g4">
+    <div class="kpi gr"><div class="kl">Receita</div><div class="kv pos" id="o-rec">—</div><div class="ks" id="o-rec-s">—</div></div>
+    <div class="kpi rd"><div class="kl">Saídas Totais</div><div class="kv neg" id="o-sai">—</div><div class="ks">Todos os pagamentos</div></div>
+    <div class="kpi bl"><div class="kl">Resultado Líquido</div><div class="kv bl" id="o-res">—</div><div class="ks" id="o-res-s">—</div></div>
+    <div class="kpi pu"><div class="kl">Margem Líquida</div><div class="kv pu" id="o-mg">—</div><div class="ks">Resultado / Entradas</div></div>
+  </div>
+  <div class="kpi-grid g4">
+    <div class="kpi am"><div class="kl">Cartão de Crédito</div><div class="kv am" id="o-cc">—</div><div class="ks">Faturas pagas/debitadas</div></div>
+    <div class="kpi rd"><div class="kl" id="o-f1l">Maior Fornecedor</div><div class="kv neg" id="o-f1v">—</div><div class="ks" id="o-f1s">—</div></div>
+    <div class="kpi cy"><div class="kl">Saldo Final</div><div class="kv cy" id="o-sf">—</div><div class="ks">Disponível em caixa</div></div>
+    <div class="kpi gr"><div class="kl">Saldo Inicial</div><div class="kv pos" id="o-si">—</div><div class="ks">Período anterior</div></div>
+  </div>
+  <div class="cg cg2">
+    <div class="cc"><div class="ch"><div><div class="ct">Entradas vs. Saídas</div><div class="cs" id="s-ev">—</div></div></div><div class="cw"><canvas id="ch-ev"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">Composição das Saídas</div><div class="cs">Principais categorias</div></div></div><div class="cw"><canvas id="ch-comp"></canvas></div></div>
+  </div>
+  <div class="cc mb"><div class="ch"><div><div class="ct">Resultado Mensal</div><div class="cs">Lucro operacional por mês</div></div></div><div class="cw sm"><canvas id="ch-res"></canvas></div></div>
+</div>
+
+<!-- ═══ FLUXO DE CAIXA ═══ -->
+<div class="page" id="page-fluxo">
+  <div class="mind" id="ind-fluxo">📅 Acumulado Jan–Mar 2026</div>
+  <div class="kpi-grid g4">
+    <div class="kpi bl"><div class="kl">Saldo Inicial</div><div class="kv bl" id="f-si">—</div><div class="ks" id="f-si-s">—</div></div>
+    <div class="kpi gr"><div class="kl">Total Entradas</div><div class="kv pos" id="f-ent">—</div><div class="ks">Receita + Saldo anterior</div></div>
+    <div class="kpi rd"><div class="kl">Total Saídas</div><div class="kv neg" id="f-sai">—</div><div class="ks">Todos os pagamentos</div></div>
+    <div class="kpi cy"><div class="kl">Saldo Final</div><div class="kv cy" id="f-sf">—</div><div class="ks">Posição atual de caixa</div></div>
+  </div>
+  <div class="cc mb"><div class="ch"><div><div class="ct">Fluxo de Caixa — Entradas, Saídas e Resultado</div><div class="cs">Evolução mensal por competência</div></div></div><div class="cw"><canvas id="ch-fl"></canvas></div></div>
+  <div class="cc mb"><div class="ch"><div><div class="ct">Waterfall — Composição do Resultado</div><div class="cs">Saldo inicial → Receita → Saídas → Saldo final</div></div></div><div class="cw sm"><canvas id="ch-wf"></canvas></div></div>
+  <div class="tc"><div class="th"><div class="tt">Resumo de Fluxo de Caixa</div></div>
+    <table><thead><tr><th>Mês</th><th>Saldo Inicial</th><th>Receita</th><th>Total Entradas</th><th>Total Saídas</th><th>Resultado</th><th>Saldo Final</th></tr></thead>
+    <tbody id="tb-fluxo"></tbody></table>
+  </div>
+</div>
+
+<!-- ═══ MARGENS ═══ -->
+<div class="page" id="page-margens">
+  <div class="mind" id="ind-margens">📅 Acumulado Jan–Mar 2026</div>
+  <div class="kpi-grid g3">
+    <div class="kpi gr"><div class="kl">Margem · Janeiro</div><div class="kv pos">2,4%</div><div class="ks">R$ 1.107 / R$ 46.101</div></div>
+    <div class="kpi bl"><div class="kl">Margem · Fevereiro</div><div class="kv bl">3,7%</div><div class="ks">R$ 1.467 / R$ 39.733</div></div>
+    <div class="kpi pu"><div class="kl">Margem · Março</div><div class="kv pu">20,2%</div><div class="ks">R$ 3.902 / R$ 19.333</div></div>
+  </div>
+  <div class="cg cg2">
+    <div class="cc"><div class="ch"><div><div class="ct">Margem por Mês (%)</div><div class="cs">Resultado sobre entradas totais</div></div></div><div class="cw"><canvas id="ch-mb"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">Receita × Custos × Resultado</div><div class="cs">Decomposição em R$</div></div></div><div class="cw"><canvas id="ch-dc"></canvas></div></div>
+  </div>
+  <div class="cc mb"><div class="ch"><div><div class="ct">Tendência de Margem Líquida</div><div class="cs">Evolução percentual mês a mês</div></div></div><div class="cw sm"><canvas id="ch-mt"></canvas></div></div>
+  <div class="sec">Referência Histórica · 2025</div>
+  <div class="kpi-grid g3">
+    <div class="kpi am"><div class="kl">Receita Méd. 2025</div><div class="kv am">R$ 43.651</div><div class="ks">Abr–Dez 2025 (9 meses)</div></div>
+    <div class="kpi rd"><div class="kl">Mignon Méd. 2025</div><div class="kv neg">R$ -9.940</div><div class="ks">Maior despesa recorrente</div></div>
+    <div class="kpi gr"><div class="kl">Melhor Resultado 2025</div><div class="kv pos">R$ 11.011</div><div class="ks">Dezembro/2025</div></div>
+  </div>
+</div>
+
+<!-- ═══ FORNECEDORES ═══ -->
+<div class="page" id="page-fornecedores">
+  <div class="mind" id="ind-fornecedores">📅 Acumulado Jan–Mar 2026</div>
+  <div class="kpi-grid g4" id="forn-kpis"></div>
+  <div class="cg cg2">
+    <div class="cc"><div class="ch"><div><div class="ct">Ranking de Fornecedores</div><div class="cs" id="forn-chart-sub">—</div></div></div><div class="cw lg"><canvas id="ch-fr"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">Evolução Mensal — Top 5 Fornecedores</div><div class="cs">Variação mês a mês em R$</div></div></div><div class="cw lg"><canvas id="ch-fe"></canvas></div></div>
+  </div>
+  <div class="tc"><div class="th"><div class="tt">Fornecedores Classificados — Maiores Pagamentos</div></div>
+    <table><thead><tr><th>#</th><th>Fornecedor</th><th>Categoria</th><th>Tipo</th><th>Janeiro</th><th>Fevereiro</th><th>Março</th><th>Total Pago</th><th>%</th></tr></thead>
+    <tbody id="tb-forn"></tbody></table>
+  </div>
+</div>
+
+<!-- ═══ SAÍDAS DETALHADAS ═══ -->
+<div class="page" id="page-saidas">
+  <div class="mind" id="ind-saidas">📅 Acumulado Jan–Mar 2026</div>
+  <div class="cg cg2">
+    <div class="cc"><div class="ch"><div><div class="ct">Top 10 Despesas</div><div class="cs" id="td-sub">—</div></div></div><div class="cw lg"><canvas id="ch-td"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">Variação das Principais Despesas</div><div class="cs">Evolução mês a mês</div></div></div><div class="cw"><canvas id="ch-dv"></canvas></div></div>
+  </div>
+  <div class="tc"><div class="th"><div class="tt" id="sai-title">Detalhamento de Saídas</div></div>
+    <table><thead><tr><th>Categoria</th><th>Tipo</th><th>Janeiro</th><th>Fevereiro</th><th>Março</th><th>Total</th><th>%</th></tr></thead>
+    <tbody id="tb-sai"></tbody></table>
+  </div>
+</div>
+
+<!-- ═══ CARTÃO DE CRÉDITO ═══ -->
+<div class="page" id="page-cartao">
+  <div class="mind" id="ind-cartao">📅 Acumulado Jan–Mar 2026</div>
+  <div class="kpi-grid g3">
+    <div class="kpi rd"><div class="kl">Fatura Janeiro</div><div class="kv neg">R$ 10.996</div><div class="ks">Cartão Santander debitado</div></div>
+    <div class="kpi am"><div class="kl">Fatura Fevereiro</div><div class="kv am">R$ 12.440</div><div class="ks">Pagamento fatura acumulada</div></div>
+    <div class="kpi rd"><div class="kl">Fatura Março</div><div class="kv neg">R$ 4.639</div><div class="ks">Mignon + Imp. + MartMinas</div></div>
+  </div>
+  <div class="cg cg2">
+    <div class="cc"><div class="ch"><div><div class="ct">Fatura vs. Receita Mensal</div><div class="cs">Impacto do cartão sobre a receita</div></div></div><div class="cw"><canvas id="ch-cr"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">Composição da Fatura Acumulada</div><div class="cs">Subcategorias do cartão</div></div></div><div class="cw"><canvas id="ch-cc"></canvas></div></div>
+  </div>
+  <div class="tc"><div class="th"><div class="tt">Transações de Cartão de Crédito</div></div>
+    <table><thead><tr><th>Mês</th><th>Descrição</th><th>Subcategoria</th><th>Valor</th><th>Conta</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Jan/26</strong></td><td>Cartão Santander</td><td><span class="bk bc">cartão</span></td><td class="tn">R$ -8.500,00</td><td class="tm">Pagseguro</td></tr>
+      <tr><td class="tm">Jan/26</td><td>ABC Cartão</td><td><span class="bk bc">abc cartão</span></td><td class="tn">R$ -9.344,04</td><td class="tm">—</td></tr>
+      <tr><td class="tm">Jan/26</td><td>Assaí Cartão</td><td><span class="bk bc">assai cartão</span></td><td class="tn">R$ -3.096,00</td><td class="tm">—</td></tr>
+      <tr style="background:var(--surface2)"><td><strong>Fev/26</strong></td><td>Pagamento Cartão</td><td><span class="bk bc">cartão</span></td><td class="tn">R$ -10.000,00</td><td class="tm">Pagseguro</td></tr>
+      <tr style="background:var(--surface2)"><td class="tm">Fev/26</td><td>ABC Cartão</td><td><span class="bk bc">abc cartão</span></td><td class="tn">R$ -4.500,00</td><td class="tm">—</td></tr>
+      <tr><td><strong>Mar/26</strong></td><td>Cartão (pagamento)</td><td><span class="bk bc">cartão</span></td><td class="tn">R$ -4.500,00</td><td class="tm">Pagseguro</td></tr>
+      <tr><td class="tm">Mar/26</td><td>Mignon Cartão</td><td><span class="bk bc">mignon cartão</span></td><td class="tn">R$ -3.426,00</td><td class="tm">CEF</td></tr>
+      <tr><td class="tm">Mar/26</td><td>Mart Minas Cartão</td><td><span class="bk bc">mart minas</span></td><td class="tn">R$ -640,35</td><td class="tm">Santander</td></tr>
+      <tr><td class="tm">Mar/26</td><td>Império Cartão</td><td><span class="bk bc">imperio cartão</span></td><td class="tn">R$ -572,81</td><td class="tm">Pagseguro</td></tr>
+      <tr style="background:var(--surface2);font-weight:600"><td colspan="3">TOTAL CARTÃO 2026</td><td class="tn">R$ -44.079,20</td><td>—</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ═══ DISPONIBILIDADES ═══ -->
+<div class="page" id="page-disponibilidades">
+  <div class="mind" id="ind-disponibilidades">📅 Acumulado Jan–Mar 2026</div>
+  <div class="dg">
+    <div class="dc"><div class="dm">Janeiro · 2026</div>
+      <div class="dr"><span class="dl">💵 Espécie</span><span class="tp">R$ 1.298,65</span></div>
+      <div class="dr"><span class="dl">💳 Stone/Pagseguro</span><span class="tn">R$ -492,10</span></div>
+      <div class="dr"><span class="dl">🏦 Cartão (saldo)</span><span class="tn">R$ -10.995,61</span></div>
+      <div class="dt"><span>Saldo Final</span><span class="tp mn">R$ 806,55</span></div>
+    </div>
+    <div class="dc"><div class="dm">Fevereiro · 2026</div>
+      <div class="dr"><span class="dl">💵 Espécie</span><span class="tp">R$ 139,34</span></div>
+      <div class="dr"><span class="dl">💳 Stone/Pagseguro</span><span class="tp">R$ 245,27</span></div>
+      <div class="dr"><span class="dl">🏦 Cartão (saldo)</span><span class="tn">R$ -4.500,00</span></div>
+      <div class="dt"><span>Saldo Final</span><span class="tp mn">R$ 384,61</span></div>
+    </div>
+    <div class="dc"><div class="dm">Março · 2026</div>
+      <div class="dr"><span class="dl">💵 Espécie</span><span class="tp">R$ 1.338,64</span></div>
+      <div class="dr"><span class="dl">💳 Stone/Pagseguro</span><span class="tp">R$ 1.990,47</span></div>
+      <div class="dr"><span class="dl">🏦 Cartão (saldo)</span><span class="tn">R$ -4.639,16</span></div>
+      <div class="dt"><span>Saldo Final</span><span class="tp mn">R$ 3.329,11</span></div>
+    </div>
+  </div>
+  <div class="cg cg2">
+    <div class="cc"><div class="ch"><div><div class="ct">Disponibilidades por Modalidade</div><div class="cs">Espécie, Digital e Cartão</div></div></div><div class="cw"><canvas id="ch-dsp"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">Saldo Final de Caixa</div><div class="cs">Posição ao final de cada mês</div></div></div><div class="cw sm"><canvas id="ch-sf"></canvas></div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+<script>
+// ────────────────────────────────────────────────────────
+// RAW DATA
+// ────────────────────────────────────────────────────────
+const MOS = ['Jan/26','Fev/26','Mar/26'];
+const REC  = [35590.77, 38926.53, 18948.54];
+const ENT  = [46101.35, 39733.08, 19333.15];
+const SAI  = [44994.80, 38266.05, 15431.23];
+const RES  = [1106.55,  1467.03,  3901.92];
+const SINIT= [10510.58, 806.55,   384.61];
+const SFIN = [806.55,   384.61,   3329.11];
+const CCM  = [10995.61, 12440.04, 4639.16];
+const MARG = [2.4, 3.7, 20.2];
+
+const SAIDAS_RAW = [
+  {cat:'Cartão / Faturas',    tipo:'cc', jan:10995.61, fev:12440.04, mar:4500.00},
+  {cat:'Coca-Cola',           tipo:'fo', jan:7618.58,  fev:2516.41,  mar:0},
+  {cat:'Ambev',               tipo:'fo', jan:6074.44,  fev:3563.76,  mar:0},
+  {cat:'Retirada Seckim',     tipo:'op', jan:4212.88,  fev:5592.29,  mar:2703.80},
+  {cat:'Edu Santropez',       tipo:'fo', jan:2503.00,  fev:3182.50,  mar:900.00},
+  {cat:'Mignon',              tipo:'fo', jan:3000.00,  fev:2200.00,  mar:0},
+  {cat:'Aluguel',             tipo:'fx', jan:1500.00,  fev:1500.00,  mar:1500.00},
+  {cat:'Repasse Clécio',      tipo:'op', jan:1119.40,  fev:1062.30,  mar:505.18},
+  {cat:'Danyella',            tipo:'fo', jan:632.36,   fev:1283.78,  mar:1350.00},
+  {cat:'Gilson Bomboniere',   tipo:'fo', jan:461.75,   fev:1145.73,  mar:40.00},
+  {cat:'Crystal',             tipo:'fo', jan:471.90,   fev:728.85,   mar:164.89},
+  {cat:'Imperio',             tipo:'fo', jan:831.96,   fev:542.64,   mar:0},
+  {cat:'Gelo',                tipo:'fo', jan:610.00,   fev:148.00,   mar:750.00},
+  {cat:'Flavio Bomboniere',   tipo:'fo', jan:793.80,   fev:0,        mar:0},
+  {cat:'Bebida Quente',       tipo:'fo', jan:609.48,   fev:0,        mar:494.70},
+  {cat:'Beiço',               tipo:'fo', jan:559.00,   fev:0,        mar:635.34},
+  {cat:'Mineiro',             tipo:'fo', jan:525.72,   fev:414.88,   mar:163.70},
+  {cat:'Total Frio',          tipo:'fo', jan:800.00,   fev:0,        mar:0},
+  {cat:'Energia',             tipo:'fx', jan:501.73,   fev:105.00,   mar:249.00},
+  {cat:'arguto',              tipo:'fo', jan:380.16,   fev:254.87,   mar:0},
+  {cat:'Elma Chips',          tipo:'fo', jan:0,        fev:430.00,   mar:0},
+  {cat:'Prats',               tipo:'fo', jan:114.00,   fev:114.00,   mar:189.00},
+  {cat:'Carvão',              tipo:'fo', jan:0,        fev:210.00,   mar:210.00},
+  {cat:'Stella',              tipo:'fo', jan:0,        fev:0,        mar:300.00},
+  {cat:'Dmae',                tipo:'fx', jan:92.03,    fev:0,        mar:111.50},
+  {cat:'Nex Sistema',         tipo:'fx', jan:69.00,    fev:69.00,    mar:79.00},
+];
+
+const FORNECEDORES = [
+  {nome:'Coca-Cola',          cat:'Bebidas (cola)',      tipo:'fo', jan:7618.58, fev:2516.41, mar:0},
+  {nome:'Ambev',              cat:'Bebidas (cerveja)',   tipo:'fo', jan:6074.44, fev:3563.76, mar:0},
+  {nome:'Edu Santropez',      cat:'Insumos bares',       tipo:'fo', jan:2503.00, fev:3182.50, mar:900.00},
+  {nome:'Mignon',             cat:'Carne / Açougue',     tipo:'fo', jan:3000.00, fev:2200.00, mar:0},
+  {nome:'Danyella',           cat:'Fornecedor geral',    tipo:'fo', jan:632.36,  fev:1283.78, mar:1350.00},
+  {nome:'Gilson Bomboniere',  cat:'Bomboniere',          tipo:'fo', jan:461.75,  fev:1145.73, mar:40.00},
+  {nome:'Crystal',            cat:'Bebidas (água)',      tipo:'fo', jan:471.90,  fev:728.85,  mar:164.89},
+  {nome:'Imperio',            cat:'Insumos gerais',      tipo:'fo', jan:831.96,  fev:542.64,  mar:0},
+  {nome:'Gelo',               cat:'Gelo / Freezer',      tipo:'fo', jan:610.00,  fev:148.00,  mar:750.00},
+  {nome:'Total Frio',         cat:'Refrigeração',        tipo:'fo', jan:800.00,  fev:0,       mar:0},
+  {nome:'Flavio Bomboniere',  cat:'Bomboniere',          tipo:'fo', jan:793.80,  fev:0,       mar:0},
+  {nome:'Bebida Quente',      cat:'Bebidas quentes',     tipo:'fo', jan:609.48,  fev:0,       mar:494.70},
+  {nome:'Beiço',              cat:'Fornecedor geral',    tipo:'fo', jan:559.00,  fev:0,       mar:635.34},
+  {nome:'Mineiro',            cat:'Fornecedor geral',    tipo:'fo', jan:525.72,  fev:414.88,  mar:163.70},
+  {nome:'arguto',             cat:'Insumos',             tipo:'fo', jan:380.16,  fev:254.87,  mar:0},
+  {nome:'Elma Chips',         cat:'Salgados / Snacks',   tipo:'fo', jan:0,       fev:430.00,  mar:0},
+  {nome:'Prats',              cat:'Bebidas (suco)',       tipo:'fo', jan:114.00,  fev:114.00,  mar:189.00},
+  {nome:'Carvão',             cat:'Insumos',             tipo:'fo', jan:0,       fev:210.00,  mar:210.00},
+  {nome:'Stella',             cat:'Bebidas (cerveja)',   tipo:'fo', jan:0,       fev:0,       mar:300.00},
+];
+
+const DATA = {
+  all:{label:'Acumulado Jan–Mar 2026', rec:93465.84, sai:98692.08, res:6475.50, ent:105167.58, mg:6.9, si:10510.58, sf:3329.11, cc:26975},
+  jan:{label:'Janeiro 2026',  rec:35590.77, sai:44994.80, res:1106.55, ent:46101.35, mg:2.4,  si:10510.58, sf:806.55,  cc:10995.61},
+  fev:{label:'Fevereiro 2026',rec:38926.53, sai:38266.05, res:1467.03, ent:39733.08, mg:3.7,  si:806.55,   sf:384.61,  cc:12440.04},
+  mar:{label:'Março 2026',    rec:18948.54, sai:15431.23, res:3901.92, ent:19333.15, mg:20.2, si:384.61,   sf:3329.11, cc:4639.16},
+};
+
+// ────────────────────────────────────────────────────────
+// CHART REGISTRY & HELPERS
+// ────────────────────────────────────────────────────────
+const CHARTS = {};
+function mkChart(id, type, data, opts) {
+  if(CHARTS[id]) CHARTS[id].destroy();
+  CHARTS[id] = new Chart(document.getElementById(id), {type, data, options:opts});
+}
+const GC = 'rgba(31,37,53,0.9)';
+const TIP = {backgroundColor:'#111318',borderColor:'#1f2535',borderWidth:1,titleColor:'#e2e8f8',bodyColor:'#9aa3c0',padding:12};
+const TIPB = {...TIP, callbacks:{label:c=>`  R$ ${Math.abs(c.raw).toLocaleString('pt-BR',{minimumFractionDigits:2})}`}};
+const TIPM = {...TIP, callbacks:{label:c=>`  ${Math.abs(c.raw).toFixed(1)}%`}};
+const LEG = {labels:{color:'#9aa3c0',boxWidth:12,padding:14,font:{size:11}}};
+const SX = {grid:{color:GC},ticks:{color:'#6b7a9e'}};
+const SY = {grid:{color:GC},ticks:{color:'#6b7a9e',callback:v=>`R$ ${(Math.abs(v)/1000).toFixed(0)}k`}};
+const COLS = ['#ff4d6a','#f5a623','#4d8fff','#22d87e','#a78bfa','#22d3ee','#ff8c00','#b0c4de','#90ee90','#da70d6','#ffd700','#87ceeb','#dda0dd','#98fb98','#f0e68c','#e0ffff','#ffe4e1','#e6e6fa'];
+const brl = v => `R$ ${Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2})}`;
+const idx = {jan:0,fev:1,mar:2};
+
+function getForM(arr, m, keyJ, keyF, keyMr) {
+  if(m==='all') return arr;
+  return arr.map(r=>{const v=m==='jan'?r[keyJ||'jan']:m==='fev'?r[keyF||'fev']:r[keyMr||'mar'];return {...r,val:v};}).filter(r=>r.val>0).sort((a,b)=>b.val-a.val);
+}
+function valM(arr, cat, m) {
+  const r = arr.find(x=>x.cat===cat||x.nome===cat);
+  if(!r) return 0;
+  return m==='jan'?r.jan:m==='fev'?r.fev:m==='mar'?r.mar:r.jan+r.fev+r.mar;
+}
+function saiSort(m) {
+  return SAIDAS_RAW.map(r=>{const v=m==='all'?r.jan+r.fev+r.mar:r[m];return {...r,val:v};}).filter(r=>r.val>0).sort((a,b)=>b.val-a.val);
+}
+function fornSort(m) {
+  return FORNECEDORES.map(r=>{const v=m==='all'?r.jan+r.fev+r.mar:r[m];return {...r,val:v};}).filter(r=>r.val>0).sort((a,b)=>b.val-a.val);
+}
+
+// ────────────────────────────────────────────────────────
+// LABELS
+// ────────────────────────────────────────────────────────
+function setInd(m) {
+  const lbl = '📅 ' + DATA[m].label;
+  ['overview','fluxo','margens','fornecedores','saidas','cartao','disponibilidades'].forEach(p=>{
+    const el = document.getElementById('ind-'+p); if(el) el.textContent = lbl;
+  });
+}
+
+// ────────────────────────────────────────────────────────
+// UPDATE KPIs
+// ────────────────────────────────────────────────────────
+function upKPI(m) {
+  const d = DATA[m];
+  const f = fornSort(m);
+  const f1 = f[0]||{nome:'—',val:0};
+  setText('o-rec', brl(d.rec));
+  setText('o-rec-s', m==='all'?'Acumulado Jan+Fev+Mar':d.label);
+  setText('o-sai', brl(d.sai));
+  setText('o-res', brl(d.res));
+  setText('o-res-s', d.mg.toFixed(1)+'% de margem');
+  setText('o-mg',  d.mg.toFixed(1)+'%');
+  setText('o-cc',  brl(d.cc));
+  setText('o-f1l', f1.nome+' · Forn.#1');
+  setText('o-f1v', brl(f1.val));
+  setText('o-f1s', f1.cat||'Maior fornecedor');
+  setText('o-sf',  brl(d.sf));
+  setText('o-si',  brl(d.si));
+  setText('f-si',  brl(d.si));
+  setText('f-ent', brl(d.ent));
+  setText('f-sai', brl(d.sai));
+  setText('f-sf',  brl(d.sf));
+
+  // Fornecedor KPI cards
+  const kc = document.getElementById('forn-kpis');
+  kc.innerHTML = '';
+  const clrs = ['rd','am','pu','cy'];
+  f.slice(0,4).forEach((r,i)=>{
+    kc.innerHTML += `<div class="kpi ${clrs[i]}"><div class="kl">${r.nome}</div><div class="kv ${i===0?'neg':i===1?'am':i===2?'pu':'cy'}">${brl(r.val)}</div><div class="ks">${r.cat} · #${i+1}</div></div>`;
+  });
+}
+function setText(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+
+// ────────────────────────────────────────────────────────
+// BUILD CHARTS
+// ────────────────────────────────────────────────────────
+function buildOverview(m) {
+  const isAll = m==='all';
+  const lbs = isAll ? MOS : [DATA[m].label];
+  const i = idx[m];
+  const rec = isAll?REC:[REC[i]], ent=isAll?ENT:[ENT[i]], sai=isAll?SAI:[SAI[i]], res=isAll?RES:[RES[i]];
+  setText('s-ev', isAll ? 'Comparativo mensal acumulado' : DATA[m].label);
+
+  mkChart('ch-ev','bar',{labels:lbs,datasets:[
+    {label:'Entradas',data:ent,backgroundColor:'rgba(34,216,126,.7)',borderColor:'#22d87e',borderWidth:1.5,borderRadius:6},
+    {label:'Saídas',  data:sai,backgroundColor:'rgba(255,77,106,.6)',borderColor:'#ff4d6a',borderWidth:1.5,borderRadius:6}
+  ]},{responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+
+  const sc = saiSort(m).slice(0,6);
+  mkChart('ch-comp','doughnut',{
+    labels:sc.map(r=>r.cat),
+    datasets:[{data:sc.map(r=>r.val),backgroundColor:COLS.slice(0,6),borderColor:'#0a0c10',borderWidth:3,hoverOffset:8}]
+  },{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#9aa3c0',boxWidth:10,padding:8,font:{size:10}}},tooltip:TIPB}});
+
+  mkChart('ch-res','bar',{labels:lbs,datasets:[{label:'Resultado',data:res,
+    backgroundColor:res.map(v=>v>=0?'rgba(34,216,126,.7)':'rgba(255,77,106,.7)'),
+    borderColor:res.map(v=>v>=0?'#22d87e':'#ff4d6a'),borderWidth:2,borderRadius:8
+  }]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TIPB},scales:{x:SX,y:SY}});
+}
+
+function buildFluxo(m) {
+  const isAll=m==='all', i=idx[m];
+  const lbs=isAll?MOS:[DATA[m].label];
+  const ent=isAll?ENT:[ENT[i]], sai=isAll?SAI:[SAI[i]], res=isAll?RES:[RES[i]];
+  const si=isAll?SINIT:[SINIT[i]], sf=isAll?SFIN:[SFIN[i]], rec=isAll?REC:[REC[i]];
+
+  mkChart('ch-fl','line',{labels:lbs,datasets:[
+    {label:'Entradas',data:ent,borderColor:'#22d87e',backgroundColor:'rgba(34,216,126,.1)',fill:true,tension:.4,pointBackgroundColor:'#22d87e',pointRadius:5},
+    {label:'Saídas',  data:sai,borderColor:'#ff4d6a',backgroundColor:'rgba(255,77,106,.07)',fill:true,tension:.4,pointBackgroundColor:'#ff4d6a',pointRadius:5},
+    {label:'Resultado',data:res,borderColor:'#4d8fff',backgroundColor:'rgba(77,143,255,.1)',fill:false,tension:.4,pointBackgroundColor:'#4d8fff',pointRadius:5,borderDash:[5,3]},
+  ]},{responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+
+  mkChart('ch-wf','bar',{labels:lbs,datasets:[
+    {label:'Saldo Inicial',data:si, backgroundColor:'rgba(77,143,255,.7)',borderRadius:6},
+    {label:'Receita',      data:rec,backgroundColor:'rgba(34,216,126,.7)',borderRadius:6},
+    {label:'Saídas',       data:sai.map(v=>-v),backgroundColor:'rgba(255,77,106,.65)',borderRadius:6},
+    {label:'Saldo Final',  data:sf, backgroundColor:'rgba(245,166,35,.8)',borderRadius:6},
+  ]},{responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+
+  const tb = document.getElementById('tb-fluxo'); tb.innerHTML='';
+  const rows = isAll ? [
+    {mes:'Janeiro/26',   si:SINIT[0],rec:REC[0],ent:ENT[0],sai:SAI[0],res:RES[0],sf:SFIN[0]},
+    {mes:'Fevereiro/26', si:SINIT[1],rec:REC[1],ent:ENT[1],sai:SAI[1],res:RES[1],sf:SFIN[1]},
+    {mes:'Março/26',     si:SINIT[2],rec:REC[2],ent:ENT[2],sai:SAI[2],res:RES[2],sf:SFIN[2]},
+  ] : [{mes:DATA[m].label,si:DATA[m].si,rec:DATA[m].rec,ent:DATA[m].ent,sai:DATA[m].sai,res:DATA[m].res,sf:DATA[m].sf}];
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><strong>${r.mes}</strong></td><td class="mn">${brl(r.si)}</td><td class="tp">${brl(r.rec)}</td><td class="tp">${brl(r.ent)}</td><td class="tn">${brl(r.sai)}</td><td class="${r.res>=0?'tp':'tn'}">${brl(r.res)}</td><td class="mn">${brl(r.sf)}</td>`;
+    tb.appendChild(tr);
+  });
+  if(isAll){const tr=document.createElement('tr');tr.style.background='var(--surface2)';tr.style.fontWeight='600';tr.innerHTML=`<td>TOTAL 2026</td><td class="mn">—</td><td class="tp">${brl(93465.84)}</td><td class="tp">${brl(105167.58)}</td><td class="tn">${brl(98692.08)}</td><td class="tp">${brl(6475.50)}</td><td class="mn">${brl(3329.11)}</td>`;tb.appendChild(tr);}
+}
+
+function buildMargens(m) {
+  const isAll=m==='all', i=idx[m];
+  const lbs=isAll?MOS:[DATA[m].label];
+  const mg=isAll?MARG:[MARG[i]], rec=isAll?REC:[REC[i]], sai=isAll?SAI:[SAI[i]], res=isAll?RES:[RES[i]];
+  mkChart('ch-mb','bar',{labels:lbs,datasets:[{label:'Margem %',data:mg,backgroundColor:'rgba(167,139,250,.75)',borderColor:'#a78bfa',borderWidth:1.5,borderRadius:8}]},
+    {responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPM},scales:{x:SX,y:{grid:{color:GC},ticks:{color:'#6b7a9e',callback:v=>`${v}%`},suggestedMax:25}}});
+  mkChart('ch-dc','bar',{labels:lbs,datasets:[
+    {label:'Receita',  data:rec,backgroundColor:'rgba(77,143,255,.5)',borderRadius:6},
+    {label:'Custos',   data:sai.map(v=>-v),backgroundColor:'rgba(255,77,106,.6)',borderRadius:6},
+    {label:'Resultado',data:res,backgroundColor:'rgba(34,216,126,.85)',borderRadius:6},
+  ]},{responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+  mkChart('ch-mt','line',{labels:lbs,datasets:[{label:'Margem Líquida %',data:mg,borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,.12)',fill:true,tension:.5,pointBackgroundColor:'#a78bfa',pointRadius:6,pointHoverRadius:9}]},
+    {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TIPM},scales:{x:SX,y:{grid:{color:GC},ticks:{color:'#6b7a9e',callback:v=>`${v}%`}}}});
+}
+
+function buildFornecedores(m) {
+  const forn = fornSort(m);
+  const top = forn.slice(0,12);
+  const totalF = forn.reduce((s,r)=>s+r.val,0);
+  setText('forn-chart-sub', 'Valor pago — ' + DATA[m].label);
+
+  mkChart('ch-fr','bar',{labels:top.map(r=>r.nome),datasets:[{label:'Pago',data:top.map(r=>r.val),backgroundColor:COLS.slice(0,top.length),borderRadius:6}]},
+    {indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TIPB},scales:{x:SY,y:{grid:{color:GC},ticks:{color:'#9aa3c0',font:{size:11}}}}});
+
+  const top5 = FORNECEDORES.slice(0,5);
+  mkChart('ch-fe','line',{labels:MOS,datasets:top5.map((r,i)=>({label:r.nome,data:[r.jan,r.fev,r.mar],borderColor:COLS[i],backgroundColor:'transparent',tension:.4,pointRadius:4}))},
+    {responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+
+  const bmk = {fo:'bf',op:'bo',fx:'bx',cc:'bc'};
+  const blb = {fo:'Fornecedor',op:'Operacional',fx:'Custo Fixo',cc:'Cartão'};
+  const tb = document.getElementById('tb-forn'); tb.innerHTML='';
+  forn.forEach((r,i)=>{
+    const pct=((r.val/totalF)*100).toFixed(1);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="tm">${i+1}</td><td><strong>${r.nome}</strong><br><small style="color:var(--text-muted)">${r.cat}</small></td>
+      <td>${r.cat}</td>
+      <td><span class="bk ${bmk[r.tipo]||'bf'}">${blb[r.tipo]||'Fornecedor'}</span></td>
+      <td class="${r.jan>0?'tn':'tm'}">${r.jan>0?brl(r.jan):'—'}</td>
+      <td class="${r.fev>0?'tn':'tm'}">${r.fev>0?brl(r.fev):'—'}</td>
+      <td class="${r.mar>0?'tn':'tm'}">${r.mar>0?brl(r.mar):'—'}</td>
+      <td class="tn" style="font-weight:600">${brl(r.val)}</td>
+      <td class="tm">${pct}%</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function buildSaidas(m) {
+  const sl = saiSort(m);
+  const top10 = sl.slice(0,10);
+  const totalS = sl.reduce((s,r)=>s+r.val,0);
+  setText('td-sub', DATA[m].label);
+  setText('sai-title', 'Detalhamento de Saídas — ' + DATA[m].label);
+
+  mkChart('ch-td','bar',{labels:top10.map(r=>r.cat),datasets:[{label:'Total',data:top10.map(r=>r.val),backgroundColor:COLS.slice(0,10),borderRadius:6}]},
+    {indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TIPB},scales:{x:SY,y:{grid:{color:GC},ticks:{color:'#9aa3c0',font:{size:11}}}}});
+
+  const top5c = saiSort('all').slice(0,5).map(r=>r.cat);
+  mkChart('ch-dv','line',{labels:MOS,datasets:top5c.map((cat,i)=>{
+    const r=SAIDAS_RAW.find(x=>x.cat===cat)||{jan:0,fev:0,mar:0};
+    return {label:cat,data:[r.jan,r.fev,r.mar],borderColor:COLS[i],backgroundColor:'transparent',tension:.4,pointRadius:4};
+  })},{responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+
+  const bmk={fo:'bf',op:'bo',fx:'bx',cc:'bc'};
+  const blb={fo:'Fornecedor',op:'Operacional',fx:'Custo Fixo',cc:'Cartão'};
+  const tb=document.getElementById('tb-sai'); tb.innerHTML='';
+  sl.forEach(r=>{
+    const pct=((r.val/totalS)*100).toFixed(1);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:500">${r.cat}</td>
+      <td><span class="bk ${bmk[r.tipo]||'bf'}">${blb[r.tipo]||'Fornecedor'}</span></td>
+      <td class="${r.jan>0?'tn':'tm'}">${r.jan>0?brl(r.jan):'—'}</td>
+      <td class="${r.fev>0?'tn':'tm'}">${r.fev>0?brl(r.fev):'—'}</td>
+      <td class="${r.mar>0?'tn':'tm'}">${r.mar>0?brl(r.mar):'—'}</td>
+      <td class="tn" style="font-weight:600">${brl(r.val)}</td>
+      <td class="tm">${pct}%</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function buildCartao() {
+  mkChart('ch-cr','bar',{labels:MOS,datasets:[
+    {label:'Receita',      data:REC,backgroundColor:'rgba(34,216,126,.6)',borderRadius:6},
+    {label:'Fatura Cartão',data:CCM,backgroundColor:'rgba(255,77,106,.75)',borderRadius:6},
+  ]},{responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+  mkChart('ch-cc','doughnut',{
+    labels:['Santander (Jan)','ABC (Jan)','Assaí (Jan)','Pgmt (Fev)','ABC (Fev)','Cartão (Mar)','Mignon (Mar)','MartMinas (Mar)','Império (Mar)'],
+    datasets:[{data:[8500,9344.04,3096,10000,4500,4500,3426,640.35,572.81],backgroundColor:COLS.slice(0,9),borderColor:'#0a0c10',borderWidth:2,hoverOffset:6}]
+  },{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{display:false},tooltip:TIPB}});
+}
+
+function buildDispon() {
+  mkChart('ch-dsp','bar',{labels:MOS,datasets:[
+    {label:'Espécie',         data:[1298.65,139.34,1338.64],   backgroundColor:'rgba(34,216,126,.75)',borderRadius:6},
+    {label:'Stone/Pagseguro', data:[-492.10,245.27,1990.47],   backgroundColor:'rgba(77,143,255,.65)',borderRadius:6},
+    {label:'Cartão (débito)', data:[-10995.61,-4500,-4639.16], backgroundColor:'rgba(255,77,106,.65)',borderRadius:6},
+  ]},{responsive:true,maintainAspectRatio:false,plugins:{legend:LEG,tooltip:TIPB},scales:{x:SX,y:SY}});
+  mkChart('ch-sf','line',{labels:['Dez/25',...MOS],datasets:[{label:'Saldo de Caixa',data:[10510.58,...SFIN],borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,.1)',fill:true,tension:.4,pointBackgroundColor:'#22d3ee',pointRadius:6,pointHoverRadius:9}]},
+    {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TIPB},scales:{x:SX,y:SY}});
+}
+
+// ────────────────────────────────────────────────────────
+// MAIN UPDATE
+// ────────────────────────────────────────────────────────
+Chart.defaults.color='#6b7a9e';
+Chart.defaults.font.family="'Space Grotesk', sans-serif";
+Chart.defaults.font.size=12;
+
+function updateAll(m) {
+  setInd(m);
+  upKPI(m);
+  buildOverview(m);
+  buildFluxo(m);
+  buildMargens(m);
+  buildFornecedores(m);
+  buildSaidas(m);
+  buildCartao();
+  buildDispon();
+}
+
+function setMonth(m, btn) {
+  document.querySelectorAll('.month-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateAll(m);
+}
+
+function goPage(id, e) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(e) e.currentTarget.classList.add('active');
+}
+
+updateAll('all');
+</script>
+</body>
+</html>
